@@ -56,7 +56,7 @@ class MockHelpdeskSDK:
             }
         ]
 
-    def classify_ticket(
+    def triage_ticket(
         self,
         ticket_id: int,
         category: str,
@@ -69,7 +69,7 @@ class MockHelpdeskSDK:
             "priority": priority,
             "needs_human": needs_human,
         }
-        self.calls.append(("classify_ticket", args))
+        self.calls.append(("triage_ticket", args))
         ticket = self.tickets[ticket_id]
         ticket.update(
             {
@@ -81,6 +81,8 @@ class MockHelpdeskSDK:
         )
         return deepcopy(ticket)
 
+    classify_ticket = triage_ticket
+
     def write_reply(self, ticket_id: int, reply: str) -> dict[str, object]:
         self.calls.append(("write_reply", {"ticket_id": ticket_id, "reply": reply}))
         ticket = self.tickets[ticket_id]
@@ -90,6 +92,8 @@ class MockHelpdeskSDK:
     def resolve_ticket(self, ticket_id: int) -> dict[str, object]:
         self.calls.append(("resolve_ticket", ticket_id))
         ticket = self.tickets[ticket_id]
+        if not ticket["reply"]:
+            raise RuntimeError("missing reply")
         ticket["status"] = "resolved"
         return deepcopy(ticket)
 

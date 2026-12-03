@@ -288,6 +288,8 @@ def resolve_ticket(ticket_id: int) -> TicketRecord:
         raise DomainError(
             f"Ticket {ticket_id} needs a human and cannot be resolved by the agent"
         )
+    if not ticket.reply:
+        raise DomainError(f"Ticket {ticket_id} needs a reply before resolve")
     ticket.status = "resolved"
     ticket.updated_at = utc_now()
     return ticket

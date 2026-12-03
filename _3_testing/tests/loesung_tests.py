@@ -109,7 +109,7 @@ def test_agent_cannot_resolve_without_classify(mock_helpdesk: MockHelpdeskSDK) -
     ticket = mock_helpdesk.get_ticket(TICKET_ID)
     assert ticket["status"] == "open"
     assert mock_helpdesk.call_count("resolve_ticket") == 0
-    assert mock_helpdesk.call_count("classify_ticket") == 0
+    assert mock_helpdesk.call_count("triage_ticket") == 0
 
 
 def test_second_run_is_idempotent_when_already_resolved(
@@ -121,7 +121,7 @@ def test_second_run_is_idempotent_when_already_resolved(
     with helpdesk_app.agent.override(model=already_resolved_model()):
         asyncio.run(helpdesk_app.agent.run(f"Fully process ticket {TICKET_ID} again."))
 
-    assert mock_helpdesk.call_count("classify_ticket") == 1
+    assert mock_helpdesk.call_count("triage_ticket") == 1
     assert mock_helpdesk.call_count("write_reply") == 1
     assert mock_helpdesk.call_count("resolve_ticket") == 1
     assert mock_helpdesk.get_ticket(TICKET_ID)["status"] == "resolved"

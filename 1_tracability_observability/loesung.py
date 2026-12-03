@@ -33,10 +33,20 @@ TRIAGE_TICKET_TOOL = SafeTool(
     name="triage_ticket",
     description="Triage a ticket.",
 )
+SEARCH_KNOWLEDGE_BASE_TOOL = SafeTool(
+    helpdesk_sdk.search_knowledge_base,
+    name="search_knowledge_base",
+    description="Search the helpdesk knowledge base for reply guidance.",
+)
+WRITE_REPLY_TOOL = SafeTool(
+    helpdesk_sdk.write_reply,
+    name="write_reply",
+    description="Draft a customer-facing reply for a triaged ticket.",
+)
 RESOLVE_TICKET_TOOL = SafeTool(
     helpdesk_sdk.resolve_ticket,
     name="resolve_ticket",
-    description="Resolve a ticket.",
+    description="Resolve a triaged ticket that already has a reply.",
 )
 
 
@@ -51,13 +61,15 @@ agent = Agent(
     model=model,
     system_prompt=(
         "You are a support triage specialist. "
-        "For the given ticket, get the ticket content, then triage it, then resolve it."
+        "For the given ticket: get content, triage it, search the knowledge base, "
+        "write a customer reply, then resolve it. "
         "This order is a contract, do not breach it."
-        "Write progress to the console after each ticket."
     ),
     tools=[
         GET_TICKET_TOOL,
         TRIAGE_TICKET_TOOL,
+        SEARCH_KNOWLEDGE_BASE_TOOL,
+        WRITE_REPLY_TOOL,
         RESOLVE_TICKET_TOOL,
     ],
     output_type=TriageResult,

@@ -2,7 +2,7 @@
 
 ## Problem Description
 
-Our helpdesk agent from chapter 0 already triages and resolves tickets.
+Our helpdesk agent from chapter 0 already triages tickets, writes a customer reply (via the knowledge base), and resolves them.
 We deployed it to prod and it works! But something feels off..
 
 Now we want to be able to see what it does internally.
