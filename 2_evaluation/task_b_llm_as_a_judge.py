@@ -12,6 +12,7 @@ from mlflow.genai import evaluate
 
 from utils.mlflow import setup_mlflow
 
+# ToDo: Fill in the judge specs
 JUDGE_SPECS = []
 
 

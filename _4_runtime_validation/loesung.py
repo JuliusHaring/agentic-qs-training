@@ -12,7 +12,7 @@ from tqdm import tqdm
 
 from infrastructure import helpdesk_sdk
 from infrastructure.tools import REPLY_TOOLS, TRIAGE_TOOLS
-from utils.mlflow import summarize_and_log
+from utils.evaluation import summarize_and_log
 from utils.models import get_chat_model
 
 model = get_chat_model()

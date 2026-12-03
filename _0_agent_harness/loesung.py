@@ -11,7 +11,7 @@ from tqdm import tqdm
 
 from infrastructure import helpdesk_sdk
 from infrastructure.tools import REPLY_TOOLS, TRIAGE_TOOLS
-from utils.mlflow import summarize_and_log
+from utils.agents import print_agent_runtime
 from utils.models import get_chat_model
 
 model = get_chat_model()
@@ -101,6 +101,7 @@ async def process_ticket(ticket: dict[str, object]) -> dict[str, object]:
         "kb_query": kb_query,
         "reply": reply_result.output,
         "result": resolved,
+        "agent_results": [triage_result, reply_result],
     }
 
 
@@ -108,10 +109,16 @@ async def main() -> dict[str, object]:
     ticket_ids = select_ticket_ids()
     tickets = [helpdesk_sdk.get_ticket(ticket_id) for ticket_id in ticket_ids]
     outputs = []
+    agent_results = []
     for ticket in tqdm(tickets, desc="Processing tickets"):
-        outputs.append(await process_ticket(ticket))
+        output = await process_ticket(ticket)
+        agent_results.extend(output.pop("agent_results"))
+        outputs.append(output)
 
-    summary = summarize_and_log(ticket_ids, name="0_agent_harness")
+    summary = print_agent_runtime(
+        agent_results=agent_results,
+        ticket_ids=ticket_ids,
+    )
     return {"outputs": outputs, "summary": summary}
 
 

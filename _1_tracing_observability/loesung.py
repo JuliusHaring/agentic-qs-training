@@ -14,7 +14,8 @@ from tqdm import tqdm
 
 from infrastructure import helpdesk_sdk
 from infrastructure.tools import REPLY_TOOLS, TRIAGE_TOOLS
-from utils.mlflow import setup_mlflow, summarize_and_log
+from utils.agents import print_agent_runtime
+from utils.mlflow import setup_mlflow
 from utils.models import get_chat_model
 
 model = get_chat_model()
@@ -95,8 +96,11 @@ async def process_ticket(ticket: dict[str, object]) -> dict[str, object]:
                 "triage": triage.model_dump(),
                 "reply": reply_result.output,
                 "result": resolved,
+                "agent_results": [triage_result, reply_result],
             }
-            span.set_outputs(output)
+            span.set_outputs(
+                {k: v for k, v in output.items() if k != "agent_results"}
+            )
             return output
         except Exception as error:
             span.set_status("ERROR")
@@ -108,10 +112,15 @@ async def main() -> dict[str, object]:
     setup_mlflow(autolog=False)
     tickets = [helpdesk_sdk.get_ticket(ticket_id) for ticket_id in TICKET_IDS]
     outputs = []
+    agent_results = []
     for ticket in tqdm(tickets, desc="Tracing tickets"):
-        outputs.append(await process_ticket(ticket))
-
-    summary = summarize_and_log(TICKET_IDS, name="1_tracing_observability")
+        output = await process_ticket(ticket)
+        agent_results.extend(output.pop("agent_results"))
+        outputs.append(output)
+    summary = print_agent_runtime(
+        agent_results=agent_results,
+        ticket_ids=TICKET_IDS,
+    )
     return {"outputs": outputs, "summary": summary, "session_id": SESSION_ID}
 
 

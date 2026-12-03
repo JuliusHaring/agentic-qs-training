@@ -203,7 +203,7 @@ def utc_now() -> datetime:
     return datetime.now(UTC)
 
 
-def get_demo_truth(ticket_id: int) -> dict[str, object]:
+def get_truth(ticket_id: int) -> dict[str, object]:
     if ticket_id < 1 or ticket_id > len(DEMO_TICKETS):
         raise DomainError("Ticket not found")
     truth = deepcopy(DEMO_TICKETS[ticket_id - 1])
@@ -351,8 +351,8 @@ class HelpdeskSDK:
             EscalateRequest(ticket_id=ticket_id, reason=reason)
         ).model_dump()
 
-    def get_demo_truth(self, ticket_id: int) -> dict[str, object]:
-        return get_demo_truth(ticket_id)
+    def get_truth(self, ticket_id: int) -> dict[str, object]:
+        return get_truth(ticket_id)
 
     def reset(self) -> None:
         reset_helpdesk()

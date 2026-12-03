@@ -7,7 +7,7 @@ from tqdm import tqdm
 from infrastructure import helpdesk_sdk
 from infrastructure.models import get_chat_model
 from infrastructure.tool import SafeTool
-from utils.mlflow import summarize_and_log
+from utils.agents import print_agent_runtime
 
 model = get_chat_model()
 
@@ -81,10 +81,10 @@ async def main():
         agent_results.append(agent_result)
         triaged_ids.append(agent_result.output.ticket_id)
 
-    return summarize_and_log(
-        triaged_ids,
-        name="1_tracability_observability",
+    return print_agent_runtime(
+        agent,
         agent_results=agent_results,
+        ticket_ids=triaged_ids,
     )
 
 

@@ -5,7 +5,7 @@ def check_ticket_handled(ticket_id: int) -> dict[str, object]:
     """Check whether one ticket was handled correctly against ground truth."""
 
     ticket = helpdesk_sdk.get_ticket(ticket_id)
-    truth = helpdesk_sdk.get_demo_truth(ticket_id)
+    truth = helpdesk_sdk.get_truth(ticket_id)
     is_abuse = bool(truth["is_abuse"])
     needs_human = bool(truth["needs_human"])
 

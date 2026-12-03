@@ -8,6 +8,7 @@ import mlflow
 from mlflow.entities import SpanType
 from tqdm import tqdm
 
+from utils.agents import print_agent_runtime
 from utils.mlflow import setup_mlflow
 
 setup_mlflow(autolog=False)
@@ -18,7 +19,6 @@ from pydantic_ai import Agent
 from infrastructure import helpdesk_sdk
 from infrastructure.models import get_chat_model
 from infrastructure.tool import SafeTool
-from utils.mlflow import summarize_and_log
 
 model = get_chat_model()
 
@@ -141,10 +141,10 @@ async def main(limit: int | None = None):
             root.set_outputs({"error": str(error)})
             raise
 
-    return summarize_and_log(
-        triaged_ids,
-        name="1_tracability_observability",
+    return print_agent_runtime(
+        agent,
         agent_results=agent_results,
+        ticket_ids=triaged_ids,
     )
 
 
