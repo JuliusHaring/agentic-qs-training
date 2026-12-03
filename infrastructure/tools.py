@@ -139,6 +139,6 @@ __all__ = [
     "REPLY_TOOLS",
     "TRIAGE_TOOLS",
     "resolve_ticket",
-    "write_reply",
     "triage_ticket",
+    "write_reply",
 ]

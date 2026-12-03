@@ -13,7 +13,7 @@ def setup_mlflow(autolog: bool = False) -> None:
         mlflow.pydantic_ai.autolog()
 
 
-def _tool_call_order(result: object) -> list[str]:
+def tool_call_order(result: object) -> list[str]:
     """Ordered tool names from an AgentRunResult (or empty if not one)."""
 
     if not hasattr(result, "all_messages"):
@@ -39,7 +39,7 @@ def summarize_and_log(
     summary: dict[str, object] = summarize_handling(ticket_ids)
     if agent_results is not None:
         runs = agent_results if isinstance(agent_results, list) else [agent_results]
-        summary["tool_calls"] = [_tool_call_order(result) for result in runs]
+        summary["tool_calls"] = [tool_call_order(result) for result in runs]
 
     pprint(summary)
 

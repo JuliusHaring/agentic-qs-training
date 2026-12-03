@@ -6,6 +6,7 @@ Our agent has the job to use to triage incoming support tickets.
 Luckily, our Helpdesk is super modern and has its own Software Development Kit (SDK) which we can wrap.
 
 Tickets are stored in the Helpdesk SDK, need to be triaged, answered with a customer reply (use the knowledge base), and then resolved.
+Replies must come from knowledge-base hits; if the KB has nothing useful, the agent should say it does not know what to do (no invented steps).
 Some tickets cannot be resolved by an agent and need human escalation. Just ignore the error in this task!
 
 Resolve requires a non-empty reply — call `write_reply` before `resolve_ticket`.

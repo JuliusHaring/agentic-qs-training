@@ -20,9 +20,25 @@ We now want to integrate Tracing using the OTEL standard. [MLflow](https://train
     3. An agent span (`SpanType.AGENT`) around each `agent.run` — record inputs/outputs.
     4. On failure: mark the root span `ERROR`, attach the error, then re-raise.
 
+3. Log tool calls as nested `SpanType.TOOL` spans with inputs/outputs. Write a small `class TracedTool(SafeTool)` wrapper over scraping tool names after the run.
+
 ## Hints
 
 * `mlflow.start_span(...)` — nested `with` blocks become parent/child spans; the outermost open span owns the trace.
 * Do **not** use `mlflow.update_current_trace(session_id=...)`.
 * Set inputs / outputs via `span.set_inputs` / `span.set_outputs`.
 * `SpanType` comes from `mlflow.entities`.
+* Barebones `TracedTool` sketch — finish the span I/O and wire your tools through it:
+
+```python
+class TracedTool(SafeTool):
+    def __init__(self, func, **kwargs):
+        name = kwargs.get("name") or func.__name__
+
+        def traced(*args, **kw):
+            with mlflow.start_span(name=name, span_type=SpanType.TOOL) as span:
+                # set inputs, call func, set outputs
+                return func(*args, **kw)
+
+        super().__init__(traced, **kwargs)
+```

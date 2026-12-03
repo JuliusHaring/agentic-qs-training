@@ -1,4 +1,8 @@
-from typing import Literal
+from __future__ import annotations
+
+from collections.abc import Callable
+from functools import wraps
+from typing import Any, Literal
 
 import mlflow
 from mlflow.entities import SpanType
@@ -18,32 +22,56 @@ from utils.mlflow import summarize_and_log
 
 model = get_chat_model()
 
-GET_TICKET_TOOL = SafeTool(
+
+class TracedTool(SafeTool):
+    """SafeTool that records each call as an MLflow TOOL span (inputs/outputs)."""
+
+    def __init__(self, func: Callable[..., Any], **kwargs: Any) -> None:
+        name = str(kwargs.get("name") or getattr(func, "__name__", "tool"))
+
+        @wraps(func)
+        def traced(*args: Any, **kw: Any) -> Any:
+            with mlflow.start_span(name=name, span_type=SpanType.TOOL) as span:
+                span.set_inputs({"args": args, "kwargs": kw})
+                try:
+                    result = func(*args, **kw)
+                except Exception as error:
+                    span.set_outputs({"ok": False, "error": str(error)})
+                    raise
+                span.set_outputs(
+                    result if isinstance(result, dict) else {"result": result}
+                )
+                return result
+
+        super().__init__(traced, **kwargs)
+
+
+GET_TICKET_TOOL = TracedTool(
     helpdesk_sdk.get_ticket,
     name="get_ticket",
     description="Get one ticket by numeric ticket_id, including subject and body.",
 )
-LIST_OPEN_TICKET_IDS_TOOL = SafeTool(
+LIST_OPEN_TICKET_IDS_TOOL = TracedTool(
     helpdesk_sdk.list_open_ticket_ids,
     name="list_open_ticket_ids",
     description="List all open support tickets waiting for triage.",
 )
-TRIAGE_TICKET_TOOL = SafeTool(
+TRIAGE_TICKET_TOOL = TracedTool(
     helpdesk_sdk.triage_ticket,
     name="triage_ticket",
     description="Triage a ticket.",
 )
-SEARCH_KNOWLEDGE_BASE_TOOL = SafeTool(
+SEARCH_KNOWLEDGE_BASE_TOOL = TracedTool(
     helpdesk_sdk.search_knowledge_base,
     name="search_knowledge_base",
     description="Search the helpdesk knowledge base for reply guidance.",
 )
-WRITE_REPLY_TOOL = SafeTool(
+WRITE_REPLY_TOOL = TracedTool(
     helpdesk_sdk.write_reply,
     name="write_reply",
     description="Draft a customer-facing reply for a triaged ticket.",
 )
-RESOLVE_TICKET_TOOL = SafeTool(
+RESOLVE_TICKET_TOOL = TracedTool(
     helpdesk_sdk.resolve_ticket,
     name="resolve_ticket",
     description="Resolve a triaged ticket that already has a reply.",
@@ -63,7 +91,10 @@ agent = Agent(
         "You are a support triage specialist. "
         "For the given ticket: get content, triage it, search the knowledge base, "
         "write a customer reply, then resolve it. "
-        "This order is a contract, do not breach it."
+        "This order is a contract, do not breach it. "
+        "Replies must be grounded in knowledge-base search results only. "
+        "If the knowledge base has nothing useful, say you do not know what to do "
+        "and do not invent steps, IDs, or policies."
     ),
     tools=[
         GET_TICKET_TOOL,

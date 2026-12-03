@@ -56,7 +56,10 @@ agent = Agent(
         "You are a support triage specialist. "
         "For the given ticket: get content, triage it, search the knowledge base, "
         "write a customer reply, then resolve it. "
-        "This order is a contract, do not breach it."
+        "This order is a contract, do not breach it. "
+        "Replies must be grounded in knowledge-base search results only. "
+        "If the knowledge base has nothing useful, say you do not know what to do "
+        "and do not invent steps, IDs, or policies."
     ),
     tools=[
         GET_TICKET_TOOL,
