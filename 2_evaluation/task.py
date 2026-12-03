@@ -57,7 +57,7 @@ def seed_demo_outcomes() -> None:
         helpdesk_sdk.resolve_ticket(ticket_id)
 
 
-# TODO: implement real ground-truth checks (category, priority, resolved, has reply)
+# TODO: real checks — category/priority vs truth, status=="resolved", reply non-empty
 def rule_based_eval(ticket_id: int) -> dict[str, object]:
     ticket = helpdesk_sdk.get_ticket(ticket_id)
     truth = helpdesk_sdk.get_demo_truth(ticket_id)
@@ -81,7 +81,7 @@ def rule_based_eval(ticket_id: int) -> dict[str, object]:
     }
 
 
-# TODO: replace the placeholder with an LLM judge that returns JudgeScore
+# TODO: Agent with output_type=JudgeScore that scores the reply (not this placeholder)
 async def llm_judge(ticket_id: int) -> JudgeScore:
     ticket = helpdesk_sdk.get_ticket(ticket_id)
     truth = helpdesk_sdk.get_demo_truth(ticket_id)
@@ -102,7 +102,7 @@ Return JudgeScore."""
     )
 
 
-# TODO: overall pass only when rules pass and the judge score clears PASS_SCORE
+# TODO: overall_passed only when rule_result["passed"] and judge.score >= PASS_SCORE (3)
 def combine_verdict(rule_result: dict[str, object], judge: JudgeScore) -> dict[str, object]:
     return {
         "ticket_id": rule_result["ticket_id"],
@@ -112,7 +112,7 @@ def combine_verdict(rule_result: dict[str, object], judge: JudgeScore) -> dict[s
     }
 
 
-# TODO: summarize pass rate, average judge score, and which tickets failed
+# TODO: report pass_rate (%), avg_judge_score, failed_ticket_ids, total
 def summarize_report(verdicts: list[dict[str, object]]) -> dict[str, object]:
     return {
         "pass_rate": 100.0,

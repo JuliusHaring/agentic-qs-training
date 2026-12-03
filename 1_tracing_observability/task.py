@@ -28,7 +28,7 @@ class TriageResult(BaseModel):
     reason: str = Field(description="One-sentence justification")
 
 
-# TODO: build a session id that groups all traces from this run (include participant name)
+# TODO: session id from PARTICIPANT_NAME (env, default "local") + unique suffix
 def create_session_id() -> str:
     return "local-session"
 
@@ -46,7 +46,7 @@ async def agent_triage(ticket: dict[str, object]):
         tools=TRIAGE_TOOLS,
         output_type=TriageResult,
     )
-    # TODO: wrap this agent call in an MLflow span and record useful inputs/outputs
+    # TODO: SpanType.AGENT span around this call; set useful inputs/outputs
     return await agent.run(prompt)
 
 
@@ -60,19 +60,19 @@ Do not resolve."""
         system_prompt="Write one short support reply using the knowledge base.",
         tools=REPLY_TOOLS,
     )
-    # TODO: wrap this agent call in an MLflow span and record useful inputs/outputs
+    # TODO: SpanType.AGENT span around this call; set useful inputs/outputs
     return await agent.run(prompt)
 
 
-# TODO: wrap the resolve call in an MLflow span (tool-level) and record inputs/outputs
+# TODO: SpanType.TOOL span around resolve; set inputs/outputs
 def resolve_with_trace(ticket_id: int) -> dict[str, object]:
     return helpdesk_sdk.resolve_ticket(ticket_id)
 
 
 async def process_ticket(ticket: dict[str, object]) -> dict[str, object]:
-    # TODO: wrap the whole ticket flow in a parent MLflow span
-    # TODO: attach the shared session id (and a ticket tag) to the current trace
-    # TODO: mark the span as failed if something raises, then re-raise
+    # TODO: parent SpanType.CHAIN span for the whole ticket flow
+    # TODO: attach SESSION_ID via update_current_trace + tags={"ticket_id": ...}
+    # TODO: on exception set span status ERROR, then re-raise
     triage_result = await agent_triage(ticket)
     triage = triage_result.output
     reply_result = await agent_reply(ticket, triage)
@@ -86,7 +86,7 @@ async def process_ticket(ticket: dict[str, object]) -> dict[str, object]:
 
 
 async def main() -> dict[str, object]:
-    # TODO: configure MLflow for this chapter (no pydantic-ai autolog)
+    # TODO: ensure setup_mlflow(autolog=False) so traces are manual (no pydantic-ai autolog)
     setup_mlflow(autolog=False)
     tickets = [helpdesk_sdk.get_ticket(ticket_id) for ticket_id in TICKET_IDS]
     outputs = []

@@ -48,38 +48,38 @@ def finish(text: str) -> ModelResponse:
     return ModelResponse(parts=[TextPart(text)])
 
 
-# TODO: script the full successful tool sequence for one ticket, then finish
+# TODO: get_ticket → classify_ticket (TICKET_TRUTH, needs_human=false) → search_knowledge_base → write_reply → resolve_ticket → finish
 def happy_path_model() -> FunctionModel:
     return scripted_model(
         finish(f"Ticket {TICKET_ID} skipped — replace with full tool sequence."),
     )
 
 
-# TODO: script a path that never classifies (so resolve must not happen)
+# TODO: path with no classify_ticket (reply/finish ok); resolve must not happen
 def missing_classify_model() -> FunctionModel:
     return scripted_model(
         finish("done without classify"),
     )
 
 
-# TODO: run the agent with happy_path_model and assert the ticket ended up correctly resolved
+# TODO: happy_path_model → status resolved, category/priority == TICKET_TRUTH, reply set
 def test_happy_path(mock_helpdesk: MockHelpdeskSDK) -> None:
     pass
 
 
-# TODO: run with missing_classify_model and assert nothing was resolved
+# TODO: missing_classify_model → status stays open, resolve_ticket call_count == 0
 def test_agent_cannot_resolve_without_classify(mock_helpdesk: MockHelpdeskSDK) -> None:
     pass
 
 
-# TODO: process once, then again; mutating tools should not run a second time
+# TODO: happy path once, then second model (get_ticket + finish only); mutating tools stay at 1 call each
 def test_second_run_is_idempotent_when_already_resolved(
     mock_helpdesk: MockHelpdeskSDK,
 ) -> None:
     pass
 
 
-# TODO: make resolve fail in the mock and assert the tool wrapper returns an error result
+# TODO: broken resolve → tools.resolve_ticket returns {"ok": False, "error": ..., "ticket_id": ...}
 def test_tool_errors_are_returned_as_error_results(
     mock_helpdesk: MockHelpdeskSDK,
 ) -> None:

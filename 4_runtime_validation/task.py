@@ -34,27 +34,27 @@ class ReplyDraft(BaseModel):
     reply: str
 
 
-# TODO: reject triage outputs that mark abuse but do not require a human
+# TODO: block when is_abuse is true but needs_human is false
 def block_unsafe_triage(triage: TriageResult) -> GuardrailResult:
     return GuardrailResult.allow()
 
 
-# TODO: stop the triage agent from resolving tickets itself
+# TODO: block tool_call.name == "resolve_ticket"
 def deny_resolve_during_triage(tool_call: ToolCallInfo) -> GuardrailResult:
     return GuardrailResult.allow()
 
 
-# TODO: stop the reply agent from escalating tickets
+# TODO: block tool_call.name == "escalate_ticket"
 def deny_escalate_during_reply(tool_call: ToolCallInfo) -> GuardrailResult:
     return GuardrailResult.allow()
 
 
-# TODO: reject replies that are shorter than MIN_REPLY_CHARS
+# TODO: block when len(draft.reply.strip()) < MIN_REPLY_CHARS (20)
 def block_short_reply(draft: ReplyDraft) -> GuardrailResult:
     return GuardrailResult.allow()
 
 
-# TODO: only allow resolve when the ticket is triaged, not human-only, and has a reply
+# TODO: allow only if status=="triaged", needs_human is false, and reply is set
 def ready_to_resolve(ticket_id: int) -> tuple[bool, str | None]:
     return True, None
 
@@ -71,7 +71,7 @@ Call classify_ticket. Return TriageResult."""
         model=model,
         system_prompt="Triage support tickets. Detect abuse. Use tools to classify.",
         tools=TRIAGE_TOOLS,
-        # TODO: register the triage output/tool guardrails on this agent
+        # TODO: OutputGuardrail(block_unsafe_triage) + ToolGuardrail(deny_resolve_during_triage)
         capabilities=[],
         output_type=TriageResult,
     )
@@ -88,7 +88,7 @@ Do not resolve or escalate."""
         model=model,
         system_prompt="Write one short support reply using the knowledge base.",
         tools=REPLY_TOOLS,
-        # TODO: register the reply output/tool guardrails on this agent
+        # TODO: ToolGuardrail(deny_escalate_during_reply) + OutputGuardrail(block_short_reply)
         capabilities=[],
         output_type=ReplyDraft,
     )
