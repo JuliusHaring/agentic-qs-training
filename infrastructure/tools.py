@@ -24,9 +24,9 @@ def get_ticket(ticket_id: int) -> dict[str, object]:
         return _error_result(error, ticket_id=ticket_id)
 
 
-def search_knowledge_base(query: str) -> list[dict[str, object]] | dict[str, object]:
+def get_knowledge_articles(query: str) -> list[dict[str, object]] | dict[str, object]:
     try:
-        return helpdesk_sdk.search_knowledge_base(query)
+        return helpdesk_sdk.get_knowledge_base(query)
     except RecoverableToolError as error:
         return _error_result(error, query=query)
 
@@ -79,10 +79,10 @@ GET_TICKET_TOOL = SafeTool(
     name="get_ticket",
     description="Get one ticket by numeric ticket_id, including subject and body.",
 )
-SEARCH_KNOWLEDGE_BASE_TOOL = SafeTool(
-    search_knowledge_base,
-    name="search_knowledge_base",
-    description="Search the helpdesk knowledge base for reply guidance. Pass a short query.",
+GET_KNOWLEDGE_ARTICLES_TOOL = SafeTool(
+    get_knowledge_articles,
+    name="get_knowledge_articles",
+    description="Get all knowledge articles for a given query.",
 )
 TRIAGE_TICKET_TOOL = SafeTool(
     triage_ticket,
@@ -116,7 +116,7 @@ TRIAGE_TOOLS = [
 ]
 REPLY_TOOLS = [
     GET_TICKET_TOOL,
-    SEARCH_KNOWLEDGE_BASE_TOOL,
+    GET_KNOWLEDGE_ARTICLES_TOOL,
     WRITE_REPLY_TOOL,
 ]
 CLOSE_TOOLS = [
@@ -126,7 +126,7 @@ CLOSE_TOOLS = [
 ALL_TOOLS = [
     LIST_OPEN_TICKETS_TOOL,
     GET_TICKET_TOOL,
-    SEARCH_KNOWLEDGE_BASE_TOOL,
+    GET_KNOWLEDGE_ARTICLES_TOOL,
     TRIAGE_TICKET_TOOL,
     WRITE_REPLY_TOOL,
     RESOLVE_TICKET_TOOL,

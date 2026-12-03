@@ -244,7 +244,7 @@ def get_ticket(ticket_id: int) -> TicketRecord:
     return ticket
 
 
-def search_knowledge_base(query: str) -> list[KnowledgeArticle]:
+def get_knowledge_articles(query: str) -> list[KnowledgeArticle]:
     needle = query.lower().strip()
     if not needle:
         return list(helpdesk_store.knowledge_base)
@@ -318,8 +318,11 @@ class HelpdeskSDK:
     def get_ticket(self, ticket_id: int) -> dict[str, object]:
         return get_ticket(ticket_id).model_dump()
 
-    def search_knowledge_base(self, query: str) -> list[dict[str, object]]:
-        return [article.model_dump() for article in search_knowledge_base(query)]
+    def get_tickets(self) -> list[dict[str, object]]:
+        return [ticket.model_dump() for ticket in list_tickets()]
+
+    def get_knowledge_articles(self, query: str) -> list[dict[str, object]]:
+        return [article.model_dump() for article in get_knowledge_articles(query)]
 
     def triage_ticket(
         self,

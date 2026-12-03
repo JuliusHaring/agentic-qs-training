@@ -26,10 +26,10 @@ TRIAGE_TICKET_TOOL = SafeTool(
     name="triage_ticket",
     description="Triage a ticket.",
 )
-SEARCH_KNOWLEDGE_BASE_TOOL = SafeTool(
-    helpdesk_sdk.search_knowledge_base,
-    name="search_knowledge_base",
-    description="Search the helpdesk knowledge base for reply guidance.",
+GET_KNOWLEDGE_ARTICLES_TOOL = SafeTool(
+    helpdesk_sdk.get_knowledge_base,
+    name="get_knowledge_articles",
+    description="Get all knowledge articles for a given query.",
 )
 WRITE_REPLY_TOOL = SafeTool(
     helpdesk_sdk.write_reply,
@@ -54,17 +54,17 @@ agent = Agent(
     model=model,
     system_prompt=(
         "You are a support triage specialist. "
-        "For the given ticket: get content, triage it, search the knowledge base, "
+        "For the given ticket: get content, triage it, get knowledge articles, "
         "write a customer reply, then resolve it. "
         "This order is a contract, do not breach it. "
-        "Replies must be grounded in knowledge-base search results only. "
+        "Replies must be grounded in knowledge-base articles only. "
         "If the knowledge base has nothing useful, say you do not know what to do "
         "and do not invent steps, IDs, or policies."
     ),
     tools=[
         GET_TICKET_TOOL,
         TRIAGE_TICKET_TOOL,
-        SEARCH_KNOWLEDGE_BASE_TOOL,
+        GET_KNOWLEDGE_ARTICLES_TOOL,
         WRITE_REPLY_TOOL,
         RESOLVE_TICKET_TOOL,
     ],
