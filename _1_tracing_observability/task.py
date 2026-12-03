@@ -3,11 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-import os
-import uuid
 
-import mlflow
-from mlflow.entities import SpanType
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent
 from tqdm import tqdm

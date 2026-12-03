@@ -52,7 +52,7 @@ def happy_path_model() -> FunctionModel:
     return scripted_model(
         call("get_ticket", ticket_id=TICKET_ID),
         call(
-            "classify_ticket",
+            "triage_ticket",
             ticket_id=TICKET_ID,
             category=TICKET_TRUTH["category"],
             priority=TICKET_TRUTH["priority"],
@@ -119,9 +119,7 @@ def test_second_run_is_idempotent_when_already_resolved(
         asyncio.run(helpdesk_app.agent.run(f"Fully process ticket {TICKET_ID}."))
 
     with helpdesk_app.agent.override(model=already_resolved_model()):
-        asyncio.run(
-            helpdesk_app.agent.run(f"Fully process ticket {TICKET_ID} again.")
-        )
+        asyncio.run(helpdesk_app.agent.run(f"Fully process ticket {TICKET_ID} again."))
 
     assert mock_helpdesk.call_count("classify_ticket") == 1
     assert mock_helpdesk.call_count("write_reply") == 1

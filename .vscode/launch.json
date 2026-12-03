@@ -10,7 +10,11 @@
       "console": "integratedTerminal",
       "env": {
         "PYTHONPATH": "${workspaceFolder}",
-        "PYDANTIC_AI_NO_BANNER": "1"
+        "PYDANTIC_AI_NO_BANNER": "1",
+        "OPENAI_API_KEY": "REDACTED",
+        "OPENAI_API_BASE": "https://app.alan.de/api/v1/oai",
+        "OPENAI_BASE_URL": "https://app.alan.de/api/v1/oai",
+        "OPENAI_MODEL": "openai/gpt-6-luna"
       }
     }
   ]

@@ -6,7 +6,7 @@ import asyncio
 
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent
-from pydantic_ai_harness import GuardrailResult, OutputGuardrail, ToolGuardrail
+from pydantic_ai_harness import GuardrailResult
 from pydantic_ai_harness.guardrails import ToolCallInfo
 from tqdm import tqdm
 

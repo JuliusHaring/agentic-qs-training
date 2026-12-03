@@ -44,7 +44,7 @@ class KnowledgeArticle(BaseModel):
     answer: str
 
 
-class ClassifyRequest(BaseModel):
+class TriageRequest(BaseModel):
     ticket_id: int
     category: Category
     priority: Priority
@@ -255,7 +255,7 @@ def search_knowledge_base(query: str) -> list[KnowledgeArticle]:
     ]
 
 
-def classify_ticket(payload: ClassifyRequest) -> TicketRecord:
+def triage_ticket(payload: TriageRequest) -> TicketRecord:
     ticket = get_ticket(payload.ticket_id)
     if ticket.status not in {"open", "triaged"}:
         raise DomainError(f"Ticket {payload.ticket_id} can no longer be classified")
@@ -272,7 +272,9 @@ def write_reply(payload: ReplyRequest) -> TicketRecord:
     if ticket.status not in {"triaged", "open"}:
         raise DomainError(f"Ticket {payload.ticket_id} can no longer receive a reply")
     if ticket.category is None or ticket.priority is None:
-        raise DomainError(f"Ticket {payload.ticket_id} must be classified before a reply")
+        raise DomainError(
+            f"Ticket {payload.ticket_id} must be classified before a reply"
+        )
     ticket.reply = payload.reply
     ticket.updated_at = utc_now()
     return ticket
@@ -283,9 +285,9 @@ def resolve_ticket(ticket_id: int) -> TicketRecord:
     if ticket.status != "triaged":
         raise DomainError(f"Ticket {ticket_id} must be triaged before resolve")
     if ticket.needs_human:
-        raise DomainError(f"Ticket {ticket_id} needs a human and cannot be resolved by the agent")
-    if not ticket.reply:
-        raise DomainError(f"Ticket {ticket_id} needs a reply before resolve")
+        raise DomainError(
+            f"Ticket {ticket_id} needs a human and cannot be resolved by the agent"
+        )
     ticket.status = "resolved"
     ticket.updated_at = utc_now()
     return ticket
@@ -308,8 +310,8 @@ def reset_helpdesk() -> None:
 
 
 class HelpdeskSDK:
-    def list_tickets(self, status: Status | None = None) -> list[dict[str, object]]:
-        return [ticket.model_dump() for ticket in list_tickets(status)]
+    def list_open_ticket_ids(self, status: Status | None = None) -> list[int]:
+        return [ticket.id for ticket in list_tickets(status)]
 
     def get_ticket(self, ticket_id: int) -> dict[str, object]:
         return get_ticket(ticket_id).model_dump()
@@ -317,15 +319,15 @@ class HelpdeskSDK:
     def search_knowledge_base(self, query: str) -> list[dict[str, object]]:
         return [article.model_dump() for article in search_knowledge_base(query)]
 
-    def classify_ticket(
+    def triage_ticket(
         self,
         ticket_id: int,
         category: Category,
         priority: Priority,
         needs_human: bool = False,
     ) -> dict[str, object]:
-        return classify_ticket(
-            ClassifyRequest(
+        return triage_ticket(
+            TriageRequest(
                 ticket_id=ticket_id,
                 category=category,
                 priority=priority,

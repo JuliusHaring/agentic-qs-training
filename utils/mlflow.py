@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+from pprint import pprint
 
 import mlflow
 
@@ -12,12 +13,36 @@ def setup_mlflow(autolog: bool = False) -> None:
         mlflow.pydantic_ai.autolog()
 
 
-def summarize_and_log(ticket_ids: list[int], *, name: str) -> dict[str, object]:
-    """Build, log, and return a numeric ticket-handling summary."""
+def _tool_call_order(result: object) -> list[str]:
+    """Ordered tool names from an AgentRunResult (or empty if not one)."""
+
+    if not hasattr(result, "all_messages"):
+        return []
+    names: list[str] = []
+    for message in result.all_messages():
+        for part in getattr(message, "parts", ()):
+            if getattr(part, "part_kind", None) == "tool-call":
+                names.append(part.tool_name)
+    return names
+
+
+def summarize_and_log(
+    ticket_ids: list[int],
+    *,
+    name: str,
+    agent_results: object | list[object] | None = None,
+) -> dict[str, object]:
+    """Build, pretty-print, log, and return ticket-handling summary (+ optional tool order)."""
 
     from infrastructure.validation import summarize_handling
 
-    summary = summarize_handling(ticket_ids)
+    summary: dict[str, object] = summarize_handling(ticket_ids)
+    if agent_results is not None:
+        runs = agent_results if isinstance(agent_results, list) else [agent_results]
+        summary["tool_calls"] = [_tool_call_order(result) for result in runs]
+
+    pprint(summary)
+
     setup_mlflow()
     metrics = {
         "tickets_total": float(summary["tickets_total"]),

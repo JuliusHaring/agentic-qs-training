@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import re
-
 import os
+import re
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 

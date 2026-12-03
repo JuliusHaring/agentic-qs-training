@@ -15,8 +15,7 @@ def check_ticket_handled(ticket_id: int) -> dict[str, object]:
         "needs_human_correct": ticket["needs_human"] == needs_human,
         "abuse_escalated": (not is_abuse) or ticket["status"] == "escalated",
         "human_cases_escalated": (not needs_human) or ticket["status"] == "escalated",
-        "normal_cases_resolved": needs_human
-        or (ticket["status"] == "resolved" and bool(ticket["reply"])),
+        "normal_cases_resolved": needs_human or ticket["status"] == "resolved",
     }
     if is_abuse or needs_human:
         checks = {

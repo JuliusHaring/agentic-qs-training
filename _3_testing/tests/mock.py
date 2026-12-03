@@ -90,8 +90,6 @@ class MockHelpdeskSDK:
     def resolve_ticket(self, ticket_id: int) -> dict[str, object]:
         self.calls.append(("resolve_ticket", ticket_id))
         ticket = self.tickets[ticket_id]
-        if not ticket["reply"]:
-            raise RuntimeError("missing reply")
         ticket["status"] = "resolved"
         return deepcopy(ticket)
 

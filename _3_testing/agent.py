@@ -24,8 +24,7 @@ model = _get_default_model()
 agent = Agent(
     model=model,
     system_prompt=(
-        BASE_SYSTEM_PROMPT
-        + "\n\nInspect ticket state before acting. "
+        BASE_SYSTEM_PROMPT + "\n\nInspect ticket state before acting. "
         "Resolve only after classification and a reply exist."
     ),
     tools=ALL_TOOLS,

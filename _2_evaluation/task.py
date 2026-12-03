@@ -5,10 +5,8 @@ from __future__ import annotations
 import asyncio
 
 from pydantic import BaseModel, Field
-from pydantic_ai import Agent
 
 from infrastructure import helpdesk_sdk
-from utils.models import get_chat_model
 
 PASS_SCORE = 3
 
@@ -103,7 +101,9 @@ Return JudgeScore."""
 
 
 # TODO: overall_passed only when rule_result["passed"] and judge.score >= PASS_SCORE (3)
-def combine_verdict(rule_result: dict[str, object], judge: JudgeScore) -> dict[str, object]:
+def combine_verdict(
+    rule_result: dict[str, object], judge: JudgeScore
+) -> dict[str, object]:
     return {
         "ticket_id": rule_result["ticket_id"],
         "rule_passed": rule_result["passed"],

@@ -103,7 +103,9 @@ Return JudgeScore."""
     return result.output
 
 
-def combine_verdict(rule_result: dict[str, object], judge: JudgeScore) -> dict[str, object]:
+def combine_verdict(
+    rule_result: dict[str, object], judge: JudgeScore
+) -> dict[str, object]:
     overall = bool(rule_result["passed"]) and judge.score >= PASS_SCORE
     return {
         "ticket_id": rule_result["ticket_id"],
