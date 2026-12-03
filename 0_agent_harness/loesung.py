@@ -1,13 +1,13 @@
 from typing import Literal
-from tqdm import tqdm
 
 from pydantic import BaseModel, Field
 from pydantic_ai import Agent
+from tqdm import tqdm
 
 from infrastructure import helpdesk_sdk
+from infrastructure.models import get_chat_model
 from infrastructure.tool import SafeTool
 from utils.mlflow import summarize_and_log
-from infrastructure.models import get_chat_model
 
 model = get_chat_model()
 
@@ -31,6 +31,7 @@ RESOLVE_TICKET_TOOL = SafeTool(
     name="resolve_ticket",
     description="Resolve a ticket.",
 )
+
 
 class TriageResult(BaseModel):
     ticket_id: int
@@ -56,7 +57,7 @@ agent = Agent(
 )
 
 
-async def main(): 
+async def main():
     open_ticket_ids = helpdesk_sdk.list_open_ticket_ids(status="open")
     triaged_ids = []
     agent_results = []

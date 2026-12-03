@@ -14,7 +14,10 @@
         "OPENAI_API_KEY": "REDACTED",
         "OPENAI_API_BASE": "https://app.alan.de/api/v1/oai",
         "OPENAI_BASE_URL": "https://app.alan.de/api/v1/oai",
-        "OPENAI_MODEL": "openai/gpt-6-luna"
+        // "OPENAI_MODEL": "openai/gpt-6-luna",
+        "OPENAI_MODEL": "gcp/gemini-3-flash-preview",
+        "MLFLOW_TRACKING_URI": "https://training.juliusharing.com/mlflow",
+        "PARTICIPANT_NAME": "development"
       }
     }
   ]

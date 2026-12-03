@@ -1,0 +1,28 @@
+# Tracing and Observability
+
+## Problem Description
+
+Our helpdesk agent from chapter 0 already triages and resolves tickets.
+We deployed it to prod and it works! But something feels off..
+
+Now we want to be able to see what it does internally.
+We obviously do not want to use a debugger and print statements in a live environment.
+
+## Task Definition
+
+We now want to integrate Tracing using the OTEL standard. [MLflow](https://training.juliusharing.com/mlflow) is already wired up for us, we just need to set the traces and spans correctly.
+
+1. Import MLflow and configure it with `setup_mlflow(autolog=False)` so spans are manual (no pydantic-ai autolog, that's cheating ;-)).
+
+2. Instrument so there is **one trace for the whole open-ticket batch**:
+    1. A root span (`SpanType.CHAIN`) around processing all open tickets — set useful inputs/outputs (e.g. ticket id list). This outermost span owns the single trace.
+    2. A child span per ticket (`SpanType.CHAIN`) with that ticket’s id on the span inputs/outputs.
+    3. An agent span (`SpanType.AGENT`) around each `agent.run` — record inputs/outputs.
+    4. On failure: mark the root span `ERROR`, attach the error, then re-raise.
+
+## Hints
+
+* `mlflow.start_span(...)` — nested `with` blocks become parent/child spans; the outermost open span owns the trace.
+* Do **not** use `mlflow.update_current_trace(session_id=...)`.
+* Set inputs / outputs via `span.set_inputs` / `span.set_outputs`.
+* `SpanType` comes from `mlflow.entities`.

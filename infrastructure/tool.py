@@ -12,7 +12,7 @@ def _never_fail(func: Callable[..., Any]) -> Callable[..., Any]:
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         try:
             return func(*args, **kwargs)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 — SafeTool must never raise
             print(f"\033[31mTool {func.__name__} failed with error: {error}\033[0m")
             return {"ok": False, "error": str(error), **kwargs}
 
