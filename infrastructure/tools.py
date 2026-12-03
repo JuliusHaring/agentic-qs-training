@@ -26,7 +26,7 @@ def get_ticket(ticket_id: int) -> dict[str, object]:
 
 def get_knowledge_articles(query: str) -> list[dict[str, object]] | dict[str, object]:
     try:
-        return helpdesk_sdk.get_knowledge_base(query)
+        return helpdesk_sdk.get_knowledge_articles(query)
     except RecoverableToolError as error:
         return _error_result(error, query=query)
 
