@@ -2,11 +2,11 @@
 
 ## Problem Description
 
-Whatever we call should be tested, for example Tools.
+We need to test tool calling.
 
 ## Task Definition
 
-Open `tests/task_tests.py`. The four tests are stubs (`pass`). Fill each body
+Open `tests/task_tests.py`. Fill each body
 using the fixtures pytest already injects (`app`, `helpdesk`, `ticket_id`,
 `truth`, …). Call tools like `app.GET_TICKET_TOOL.function(...)`.
 
@@ -30,7 +30,6 @@ using the fixtures pytest already injects (`app`, `helpdesk`, `ticket_id`,
 
 ## Hints
 
-* Don’t reset the helpdesk yourself — the autouse fixture already does that.
-* For (4): `monkeypatch.setattr(helpdesk_module, "resolve_ticket", broken)` —
+* For (4): `monkeypatch.setattr(helpdesk_module, "resolve_ticket", broken)` -
   patch the **module** function the SDK/tool calls, not an instance method.
 * Run: `python 3_testing/tests/task_tests.py`

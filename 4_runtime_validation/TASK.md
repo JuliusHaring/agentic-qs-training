@@ -2,7 +2,7 @@
 
 ## Problem Description
 
-Tools and tracing are in place, but the agent can still do the wrong thing at
+Tools and tracing are in placem, everything is tested, but the agent can still do the wrong thing at
 runtime: resolve abuse tickets, escalate from the reply step, or ship a
 one-word reply. We need **guardrails** - hard checks on tool calls and model
 outputs - pre-resolve gate, and the escalate paths in `process_ticket`.

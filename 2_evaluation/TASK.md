@@ -5,7 +5,7 @@
 Now that everything runs technically, it doesn't mean it also completes every triaging correctly.
 We want to find out how well the triaging performs and how helpful the replies to the customers are.
 
-Therefore we implement two things, metrics and LLM as a Judge.
+Therefore we implement two things, metrics and LLM as a judge.
 
 ## Task Definition
 
@@ -15,7 +15,7 @@ Work in `task_a_metrics.py`. Models and `log_metrics` are given — fill the two
 
 1. Run the chapter-1 agent (`run_agent`), then evaluate every ticket from `helpdesk_sdk.get_tickets()`.
 
-2. `evaluate_ticket` — score **one** ticket (bools only, no counts/pcts except `rules_met_pct`):
+2. `evaluate_ticket` — **one** score per ticket:
    - `category_correct` / `priority_correct` — `True`/`False` vs `get_truth`
    - `resolved` / `has_reply` — `True`/`False` for status `"resolved"` / non-empty reply
    - `passed` — `True` only if all four are true
@@ -39,7 +39,6 @@ Work in `task_b_llm_as_a_judge.py`. Be creative. You could ask for conciseness, 
 
 ## Hints
 
-* Get the ground truth from `helpdesk_sdk.get_truth(ticket_id)`.
 * Judges can use templating like `{{ input }} or {{ output }}`
 * `pct(passed, total)` is already there — use it.
 * Keep percentages on a 0–100 scale (not 0–1).
